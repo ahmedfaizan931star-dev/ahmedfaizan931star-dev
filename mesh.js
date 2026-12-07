@@ -32,7 +32,8 @@ export function mesh(width,height,ay=-.37,ax=.58,az=-.31){
   }));
   const faces=[];
   for(let i=0;i<N;i++)for(let j=0;j<M;j++){
-    const a=cloud[i][j],b=cloud[(i+1)%N][j],c=cloud[(i+1)%N][(j+1)%M],d=cloud[i][(j+1)%M];
+    const next=(i+1)%N, halfTwist=next===0?M/2:0;
+    const a=cloud[i][j],b=cloud[next][(j+halfTwist)%M],c=cloud[next][(j+1+halfTwist)%M],d=cloud[i][(j+1)%M];
     const x=(a.n[0]+b.n[0]+c.n[0]+d.n[0])*.25,y=(a.n[1]+b.n[1]+c.n[1]+d.n[1])*.25,z=(a.n[2]+b.n[2]+c.n[2]+d.n[2])*.25;
     if(z<-.06)continue;
     const n=unit([x,y,z]), diffuse=clamp(dot(n,light)),s=Math.pow(clamp(dot(n,half)),23);
