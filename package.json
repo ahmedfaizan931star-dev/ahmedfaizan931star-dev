@@ -1,0 +1,1 @@
+{"name":"faizan-portfolio","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build && node scripts/metadata.mjs","preview":"vite preview","test":"npm run build && node --test scripts/metadata.test.mjs"},"devDependencies":{"vite":"^7.3.1"},"engines":{"node":">=20.19"}}

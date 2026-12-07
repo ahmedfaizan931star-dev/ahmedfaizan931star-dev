@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 580" role="img">
+<defs>
+ <linearGradient id="plane" x2="1" y2="1"><stop stop-color="#e5fa92"/><stop offset="1" stop-color="#9eb953"/></linearGradient>
+ <linearGradient id="depth" x2="0" y2="1"><stop stop-color="#738e3d"/><stop offset="1" stop-color="#263119"/></linearGradient>
+ <pattern id="grid" width="29" height="29" patternUnits="userSpaceOnUse"><path d="M29 0H0v29" fill="none" stroke="#a1b07b" opacity=".18"/></pattern>
+</defs>
+<rect width="640" height="580" fill="#20271a"/><rect width="640" height="580" fill="url(#grid)"/>
+<g fill="none" stroke="#a2b46b" opacity=".4"><ellipse cx="319" cy="288" rx="270" ry="155" transform="rotate(-18 319 288)"/><ellipse cx="319" cy="288" rx="270" ry="155" transform="rotate(19 319 288)"/><circle cx="320" cy="290" r="135"/><path d="M28 290h584M320 24v540" stroke-dasharray="3 8"/></g>
+<g transform="translate(171 139) skewY(-15)"><path d="M0 0h226v58H62v58h132v58H62v100H0Z" transform="translate(43 43)" fill="url(#depth)" stroke="#afc778"/><path d="M226 0v58l43 43V43ZM194 116v58l43 43v-58ZM62 274H0l43 43h62Z" fill="url(#depth)" stroke="#afc778"/><path d="M0 0h226v58H62v58h132v58H62v100H0Z" fill="url(#plane)"/><circle cx="201" cy="237" r="24" fill="#dff880"/></g>
+<g fill="#e2f79e"><circle cx="105" cy="197" r="4"/><circle cx="544" cy="371" r="4"/><circle cx="487" cy="124" r="4"/></g>
+</svg>
