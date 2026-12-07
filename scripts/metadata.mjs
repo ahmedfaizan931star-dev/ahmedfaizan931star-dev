@@ -9,14 +9,19 @@ const profile='https://github.com/ahmedfaizan931star-dev';
 const fiverr='https://www.fiverr.com/s/qbbxeDg';
 const services=['Websites & landing pages','AI & enquiry flows','Short motion promos'];
 const attr=(str)=>str.replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
-export function metadata(env={}){
-  let url='';
+export function publishedUrl(env={}) {
   const raw=env.SITE_URL?.trim() || env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
-  if(raw){
-    const u=new URL(raw.startsWith('https://') ? raw : 'https://'+raw);
-    if (u.protocol!=='https:'||u.username||u.password||u.port||u.pathname!=='/'||u.search||u.hash||!u.hostname.includes('.')||u.hostname.endsWith('.example')||u.hostname.endsWith('.local')) throw new Error('SITE_URL must be a real HTTPS site origin without a path');
-    url=u.origin+'/';
+  if (!raw) return null;
+  const u=new URL(raw.startsWith('https://') ? raw : 'https://'+raw);
+  if (u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash||!u.hostname.includes('.')||u.hostname.endsWith('.example')||u.hostname.endsWith('.local')||!/^\/(?:[a-zA-Z0-9_][a-zA-Z0-9_.-]*\/)*$/.test(u.pathname.endsWith('/')?u.pathname:u.pathname+'/')) {
+    throw new Error('SITE_URL must be a real HTTPS site URL with an optional static subdirectory');
   }
+  if(!u.pathname.endsWith('/'))u.pathname+='/';
+  return u;
+}
+
+export function metadata(env={}){
+  const url=publishedUrl(env)?.href || '';
   const index=Boolean(url)&&(!env.VERCEL_ENV||env.VERCEL_ENV==='production');
   const person=url?url+'#faizan':profile;
   const json=JSON.stringify({

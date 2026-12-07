@@ -8,6 +8,7 @@ parser.add_argument("url", nargs="?", default="http://127.0.0.1:4288/")
 parser.add_argument("--chromium", help="Optional path to an installed Chromium executable")
 parser.add_argument("--screenshots", default="")
 parser.add_argument("--production", action="store_true")
+parser.add_argument("--canonical", default="https://ahmedfaizan931star-dev.github.io/ahmedfaizan931star-dev/")
 args=parser.parse_args()
 
 with sync_playwright() as p:
@@ -50,9 +51,9 @@ with sync_playwright() as p:
         assert ("noindex" not in page.locator("meta[name=robots]").get_attribute("content")) == args.production
         if args.production:
             canonical=page.locator("link[rel=canonical]").get_attribute("href")
-            assert canonical == "https://ahmedfaizan931star-dev.github.io/"
-            assert canonical in page.request.get(urljoin(args.url,"/sitemap.xml")).text()
-        assert page.request.get(urljoin(args.url,"/assets/social.png")).ok
+            assert canonical == args.canonical
+            assert canonical in page.request.get(urljoin(args.url,"sitemap.xml")).text()
+        assert page.request.get(urljoin(args.url,"assets/social.png")).ok
         page.close()
         print(f"{w}px: navigation, overflow, canvas, keyboard FAQ, SEO and destinations OK")
     for opts in [{"reduced_motion":"reduce"},{"java_script_enabled":False}]:
