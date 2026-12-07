@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ahmedfaizan931star-dev.github.io/sitemap.xml
+Sitemap: https://ahmedfaizan931star-dev.github.io/ahmedfaizan931star-dev/sitemap.xml
