@@ -1,6 +1,6 @@
 # Faizan Ahmed · portfolio
 
-A static, semantic HTML portfolio built with Vite. The hero projects a rotating 3D mesh onto a small canvas without a framework runtime, WebGL permission, or CDN assets. A local SVG provides the artwork if motion is reduced or JavaScript is unavailable. Project cards are stylized illustrations linking to live work.
+A static, semantic HTML portfolio built with Vite. The hero projects a lit, depth-sorted 3D sculpture onto canvas without a framework runtime, WebGL, or CDN assets. It reacts to the pointer, offers a keyboard-operable pause button, and stops offscreen. A local SVG provides the artwork with reduced motion or JavaScript disabled. Two project illustrations link to working experiences, and the six-second Afterlight study loads only when played.
 
 ## Development
 

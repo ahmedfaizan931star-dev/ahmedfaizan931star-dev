@@ -1,65 +1,58 @@
-import { mesh } from './mesh.js';
-const scene=document.querySelector('.scene');
-const canvas=scene?.querySelector('canvas');
+import {mesh} from './mesh.js';
+const scene=document.querySelector('.scene'),canvas=scene?.querySelector('canvas'),control=document.querySelector('#motion-toggle');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-if (canvas && !reduced.matches) {
+if(canvas&&control){
   const ctx=canvas.getContext('2d',{alpha:true});
-  if (ctx) {
-    let width=0,height=0,ratio=1,frame=0,active=false,last=0,time=0,tx=0,ty=0,mx=0,my=0;
-    const cool=['#526832','#799541','#a0bf59','#bfdf69','#d9f978','#f0ffb3'];
-    function updateSize(){
-      const b=canvas.getBoundingClientRect();
-      width=b.width;height=b.height;ratio=Math.min(devicePixelRatio || 1,1.5);
-      canvas.width=Math.max(1,Math.ceil(width*ratio));
-      canvas.height=Math.max(1,Math.ceil(height*ratio));
-      ctx.setTransform(ratio,0,0,ratio,0,0);
-      draw();
-    }
+  if(ctx){
+    let w=0,h=0,frame=0,active=false,last=0,time=0,tx=0,ty=0,mx=0,my=0,paused=false;
     function draw(){
-      if(width<5||height<5)return;
-      ctx.clearRect(0,0,width,height);
-      const paths=mesh(width,height,-.56+time*.20+mx*.57,.49+my*.51,-.45+Math.sin(time*.32)*.09);
-      ctx.lineCap='round';
-      for(const p of paths){
-        ctx.strokeStyle=cool[Math.min(5,Math.floor(p.level*5.5))];
-        ctx.lineWidth=p.width;
-        ctx.globalAlpha=p.opacity;
-        ctx.beginPath();
-        ctx.moveTo(p.a[0],p.a[1]);
-        ctx.lineTo(p.b[0],p.b[1]);
-        ctx.stroke();
+      if(w<5||h<5||reduced.matches)return;
+      ctx.clearRect(0,0,w,h);
+      const faces=mesh(w,h,-.37+time*.26+mx*.69,.58+my*.59,-.31+Math.sin(time*.26)*.11);
+      ctx.lineJoin='round';ctx.lineWidth=.55;
+      for(const face of faces){
+        const p=face.xy;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[2],p[3]);ctx.lineTo(p[4],p[5]);ctx.lineTo(p[6],p[7]);ctx.closePath();
+        ctx.fillStyle=ctx.strokeStyle=face.color;ctx.fill();ctx.stroke();
       }
-      ctx.globalAlpha=1;
       scene.classList.add('scene-live');
+      control.hidden=false;
     }
+    function size(){
+      const box=canvas.getBoundingClientRect();w=box.width;h=box.height;
+      const ratio=Math.min(devicePixelRatio||1,1.45);
+      canvas.width=Math.max(1,Math.ceil(w*ratio));canvas.height=Math.max(1,Math.ceil(h*ratio));
+      ctx.setTransform(ratio,0,0,ratio,0,0);if(active)draw();
+    }
+    function halt(){if(frame)cancelAnimationFrame(frame);frame=0;last=0}
+    function canAnimate(){return active&&!document.hidden&&!reduced.matches&&!paused}
     function tick(t){
       frame=0;
-      if(!active||document.hidden||reduced.matches)return;
+      if(!canAnimate())return;
       if(!last)last=t;
-      if(t-last>=30){
-        time+=Math.min(t-last,70)/1000;last=t;
-        mx+=(tx-mx)*.09;my+=(ty-my)*.09;
-        draw();
-      }
+      if(t-last>=36){time+=Math.min(t-last,80)/1000;last=t;mx+=(tx-mx)*.12;my+=(ty-my)*.12;draw()}
       frame=requestAnimationFrame(tick);
     }
-    function run(){
-      if(frame||!active||document.hidden||reduced.matches)return;
-      last=0;frame=requestAnimationFrame(tick);
-    }
+    function run(){if(!frame&&canAnimate())frame=requestAnimationFrame(tick)}
+    function resetTilt(){tx=ty=0;scene.style.removeProperty('--rx');scene.style.removeProperty('--ry')}
     scene.addEventListener('pointermove',e=>{
-      if(e.pointerType==='touch'||reduced.matches)return;
-      const b=scene.getBoundingClientRect();
-      tx=(e.clientX-b.left)/b.width-.5;ty=(e.clientY-b.top)/b.height-.5;
-      scene.style.setProperty('--rx',`${-ty*8}deg`);
-      scene.style.setProperty('--ry',`${tx*9}deg`);
+      if(e.pointerType==='touch'||reduced.matches||paused)return;
+      const b=scene.getBoundingClientRect();tx=(e.clientX-b.left)/b.width-.5;ty=(e.clientY-b.top)/b.height-.5;
+      scene.style.setProperty('--rx',`${-ty*7}deg`);scene.style.setProperty('--ry',`${tx*8}deg`);
     },{passive:true});
-    scene.addEventListener('pointerleave',()=>{tx=0;ty=0;scene.style.removeProperty('--rx');scene.style.removeProperty('--ry');});
-    const ro=new ResizeObserver(updateSize);ro.observe(canvas);
-    if('IntersectionObserver' in window){
-      const io=new IntersectionObserver(entries=>{active=entries[0].isIntersecting;if(active)run();else {cancelAnimationFrame(frame);frame=0;}},{threshold:.02});io.observe(canvas);
-    }else{active=true;run();}
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else run();});
-    reduced.addEventListener('change',()=>{if(reduced.matches){cancelAnimationFrame(frame);frame=0;scene.classList.remove('scene-live');}else {draw();run();}});
+    scene.addEventListener('pointerleave',resetTilt);
+    control.addEventListener('click',()=>{
+      paused=!paused;control.setAttribute('aria-pressed',String(paused));
+      control.querySelector('.motion-label').textContent=paused?'Resume rotation':'Pause rotation';
+      if(paused){resetTilt();halt()}else run();
+    });
+    new ResizeObserver(size).observe(canvas);
+    if('IntersectionObserver' in window){new IntersectionObserver(entries=>{
+      active=entries[0].isIntersecting;if(active){draw();run()}else halt();
+    },{threshold:.015}).observe(canvas)}
+    else{active=true;size();run()}
+    document.addEventListener('visibilitychange',()=>document.hidden?halt():run());
+    reduced.addEventListener('change',()=>{
+      if(reduced.matches){halt();resetTilt();control.hidden=true;scene.classList.remove('scene-live')}else if(active){draw();run()}
+    });
   }
 }

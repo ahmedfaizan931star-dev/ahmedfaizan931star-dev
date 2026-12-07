@@ -31,10 +31,20 @@ with sync_playwright() as p:
         page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
         if w>=1024:
             before=canvas.evaluate("c=>c.toDataURL()")
-            canvas.hover(position={"x":100,"y":130})
+            page.locator(".scene-inner").hover(position={"x":100,"y":130})
             assert "--ry" in page.locator(".scene").get_attribute("style")
             page.wait_for_timeout(240)
             assert canvas.evaluate("c=>c.toDataURL()")!=before
+            pause=page.get_by_role("button",name="Pause rotation")
+            pause.focus()
+            page.keyboard.press("Enter")
+            resume=page.get_by_role("button",name="Resume rotation")
+            assert resume.get_attribute("aria-pressed")=="true"
+            frozen=canvas.evaluate("c=>c.toDataURL()")
+            page.wait_for_timeout(180)
+            assert canvas.evaluate("c=>c.toDataURL()")==frozen
+            resume.click()
+            assert page.get_by_role("button",name="Pause rotation").get_attribute("aria-pressed")=="false"
         if args.screenshots and w in (390,1440):
             name=Path(args.screenshots)/f"portfolio-{w}.png"
             name.parent.mkdir(exist_ok=True,parents=True)
@@ -54,6 +64,18 @@ with sync_playwright() as p:
             assert canonical == args.canonical
             assert canonical in page.request.get(urljoin(args.url,"sitemap.xml")).text()
         assert page.request.get(urljoin(args.url,"assets/social.png")).ok
+        motion=page.get_by_label("Afterlight, a six-second silent motion study")
+        assert motion.get_attribute("preload")=="none"
+        assert motion.get_attribute("poster")==urljoin(args.url,"assets/afterlight-poster.webp").replace(page.evaluate("location.origin"),"")
+        clip=page.get_by_role("link",name="Download the clip")
+        assert clip.get_attribute("href")==urljoin(args.url,"assets/afterlight.mp4").replace(page.evaluate("location.origin"),"")
+        if w==390:
+            assert page.evaluate("performance.getEntriesByType('resource').every(r=>!r.name.endsWith('afterlight.mp4'))")
+            motion.scroll_into_view_if_needed()
+            motion.evaluate("v=>v.play()")
+            page.wait_for_function("v=>v.currentTime>.15",arg=motion.element_handle())
+            assert 5.8<motion.evaluate("v=>v.duration")<6.2
+            motion.evaluate("v=>v.pause()")
         page.close()
         print(f"{w}px: navigation, overflow, canvas, keyboard FAQ, SEO and destinations OK")
     for opts in [{"reduced_motion":"reduce"},{"java_script_enabled":False}]:
@@ -63,6 +85,7 @@ with sync_playwright() as p:
         assert page.locator(".scene-fallback").evaluate("img=>img.complete&&img.naturalWidth>0")
         assert page.get_by_text("Websites & landing pages",exact=True).is_visible()
         assert page.locator(".scene-live").count()==0
+        assert page.locator("#motion-toggle").is_hidden()
         page.close()
         print(f"{opts}: static artwork and content OK")
     assert not errors,errors
