@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ahmedfaizan931star-dev.github.io/sitemap.xml
